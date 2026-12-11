@@ -56,7 +56,7 @@
       <div class="row g-4"><div class="col-lg-4"><div class="eyebrow" style="color:var(--berry)">Practice registration</div><h2 class="section-title mt-2">練習報名</h2><p>這份表單會示範欄位驗證、重複 Email 阻擋及送出結果。請使用虛構資料測試。</p><div class="alert alert-warning small mb-0">請勿填入真實個資。這是課程練習頁，非正式活動報名。</div></div>
       <div class="col-lg-8"><form id="signupForm" novalidate>
         <div class="mb-3"><label for="name" class="form-label fw-semibold">姓名（請使用測試名稱）<span class="text-danger">*</span></label><input id="name" name="name" class="form-control" maxlength="60" required autocomplete="off"><div class="invalid-feedback">請填寫測試名稱。</div></div>
-        <div class="mb-3"><label for="email" class="form-label fw-semibold">Email（請使用測試信箱）<span class="text-danger">*</span></label><input id="email" name="email" type="email" class="form-control" maxlength="120" required autocomplete="off" inputmode="email"><div class="invalid-feedback" id="emailError">請輸入正確的 Email 格式。</div></div>
+        <div class="mb-3"><label for="email" class="form-label fw-semibold">Email（請使用測試信箱）<span class="text-danger">*</span></label><input id="email" name="email" type="email" class="form-control" maxlength="120" required autocomplete="off" inputmode="email"><div class="invalid-feedback" id="emailError">請輸入完整 Email，例如 name@example.com。</div></div>
         <div class="mb-3"><label for="identity" class="form-label fw-semibold">參加身分 <span class="text-danger">*</span></label><select id="identity" name="identity" class="form-select" required><option value="">請選擇</option><option>學生</option><option>教職員</option><option>其他（練習用）</option></select><div class="invalid-feedback">請選擇一個選項。</div></div>
         <div class="form-check mb-3"><input id="agree" name="agree" type="checkbox" class="form-check-input" required><label for="agree" class="form-check-label">我了解這是課程測試頁，所填資料只用於本次練習。</label><div class="invalid-feedback">請先勾選同意。</div></div>
         <button id="submitButton" class="btn btn-pine btn-lg rounded-pill px-4" type="submit">送出測試報名</button><div id="result" class="mt-3" role="status" aria-live="polite"></div>
@@ -73,10 +73,18 @@
     const button = document.querySelector('#submitButton');
     const email = document.querySelector('#email');
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const commonDomainTypos = { 'gmai.com': 'gmail.com', 'gmai.con': 'gmail.com', 'gmail.con': 'gmail.com', 'gmial.com': 'gmail.com', 'gamil.com': 'gmail.com', 'hotmai.com': 'hotmail.com', 'hotmial.com': 'hotmail.com', 'yaho.com': 'yahoo.com', 'yhaoo.com': 'yahoo.com' };
+    const emailError = document.querySelector('#emailError');
     const validateEmail = () => {
-      const invalid = email.value.trim() !== '' && !emailPattern.test(email.value.trim());
-      email.setCustomValidity(invalid ? '請輸入正確的 Email 格式。' : '');
-      email.classList.toggle('is-invalid', invalid);
+      const value = email.value.trim();
+      const domain = value.split('@')[1]?.toLowerCase();
+      let message = '';
+      if (value && !emailPattern.test(value)) message = '請輸入完整 Email，例如 name@example.com。';
+      else if (domain && commonDomainTypos[domain]) message = `Email 網域拼字可能有誤；${domain} 是否要改成 ${commonDomainTypos[domain]}？`;
+      email.setCustomValidity(message);
+      email.classList.toggle('is-invalid', Boolean(message));
+      emailError.style.display = message ? 'block' : 'none';
+      email.setAttribute('aria-invalid', String(Boolean(message)));
     };
     email.addEventListener('input', validateEmail);
     email.addEventListener('blur', validateEmail);
@@ -100,6 +108,10 @@
   </script>
 </body>
 </html>
+
+
+
+
 
 
 
